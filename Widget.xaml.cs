@@ -78,6 +78,7 @@ public partial class Widget : Window
         Native.GetWindowRect(Handle, out Native.Rect r);
         if (r.Left != x || r.Top != y || r.Width != w || r.Height != h)
             Native.SetWindowPos(Handle, 0, x, y, w, h, Native.NoZOrder | Native.NoActivate);
+        Native.KeepAbove(Handle, taskbar.Handle);
 
         if (Native.IsFullscreenOver(taskbar.Handle))
             Visibility = Visibility.Hidden;

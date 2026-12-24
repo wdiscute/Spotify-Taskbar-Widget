@@ -73,6 +73,9 @@ static class Native
     public static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int w, int h, uint flags);
 
     [DllImport("user32.dll")]
+    static extern nint GetWindow(nint hwnd, uint command);
+
+    [DllImport("user32.dll")]
     public static extern bool GetCursorPos(out Point point);
 
     [DllImport("user32.dll")]
@@ -101,6 +104,18 @@ static class Native
     {
         const int exStyle = -20;
         SetWindowLongPtr(hwnd, exStyle, GetWindowLongPtr(hwnd, exStyle) | 0x08000000 | 0x80);
+    }
+
+    //brings the window back in front of the taskbar
+    public static void KeepAbove(nint hwnd, nint taskbar)
+    {
+        nint above = GetWindow(hwnd, 3);
+        while (above != 0 && above != taskbar)
+            above = GetWindow(above, 3);
+
+        //topmost, no move, no resize, taskbar stays where it is
+        if (above == taskbar)
+            SetWindowPos(hwnd, -1, 0, 0, 0, 0, NoActivate | 0x1 | 0x2 | 0x200);
     }
 
     //fullscreen app on the taskbar's monitor
